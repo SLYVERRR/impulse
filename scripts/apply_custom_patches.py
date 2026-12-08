@@ -30,13 +30,16 @@ def patch_unlock_wine_launch(root: Path) -> None:
 
     # Remove `hosted: Option<GameId>,` and its doc comment from `pub struct Runs`
     mod_new, n_field = re.subn(
-        r"\n[ \t]*(?:///[^\n]*hosted[^\n]*\n[ \t]*)?hosted:\s*Option<GameId>,",
+        r"(?:\r?\n[ \t]*///[^\r\n]*)*\r?\n[ \t]*hosted:\s*Option<GameId>,",
         "",
         mod_src,
         count=1,
     )
     if n_field != 1:
         fail("Could not find `hosted: Option<GameId>,` in crates/shell/src/run/mod.rs")
+
+    if re.search(r"///[^\r\n]*\r?\n[ \t]*\}", mod_new):
+        fail("Dangling doc comment left before closing brace in crates/shell/src/run/mod.rs")
 
     # Remove `, hosted: None` from `Runs::new`
     mod_new, n_init = re.subn(

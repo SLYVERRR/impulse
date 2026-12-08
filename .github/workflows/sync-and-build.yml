@@ -181,7 +181,7 @@ jobs:
         run: cargo test --quiet -p checks -p updater
 
       - name: Build
-        run: cargo build --release --locked
+        run: cargo build --release
 
       - name: Package release notes & archive
         shell: pwsh
